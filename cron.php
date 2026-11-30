@@ -161,27 +161,48 @@ exit;
 function fetch_task()
 {
 	global $smcFunc;
+	static $last_empty_scheduled_check = null;
 
-	// Check we haven't run over our time limit.
-	if (microtime(true) - TIME_START > MAX_CRON_TIME)
-		return false;
-
-	// Try to find a task. Specifically, try to find one that hasn't been claimed previously, or failing that,
-	// a task that was claimed but failed for whatever reason and failed long enough ago. We should not care
-	// what task it is, merely that it is one in the queue, the order is irrelevant.
-	$request = $smcFunc['db_query']('', '
-		SELECT id_task, task_file, task_class, task_data, claimed_time
-		FROM {db_prefix}background_tasks
-		WHERE claimed_time < {int:claim_limit}
-		LIMIT 1',
-		array(
-			'claim_limit' => time() - MAX_CLAIM_THRESHOLD,
-		)
-	);
-	if ($row = $smcFunc['db_fetch_assoc']($request))
+	while (microtime(true) - TIME_START <= MAX_CRON_TIME)
 	{
-		// We found one. Let's try and claim it immediately.
-		$smcFunc['db_free_result']($request);
+		$now = time();
+		$claim_limit = $now - MAX_CLAIM_THRESHOLD;
+		$row = false;
+
+		// Scheduled posts share the queue with notifications. Check for due posts first.
+		// After an empty result, avoid rescanning the queue until the next second.
+		if ($last_empty_scheduled_check !== $now)
+		{
+			$request = $smcFunc['db_query']('', '
+				SELECT id_task, task_file, task_class, task_data, claimed_time
+				FROM {db_prefix}background_tasks
+				WHERE claimed_time < {int:claim_limit}
+					AND task_class = {string:scheduled_class}
+				ORDER BY claimed_time, id_task
+				LIMIT 1',
+				array('claim_limit' => $claim_limit, 'scheduled_class' => SCHEDULED_POST_TASK_CLASS)
+			);
+			$row = $smcFunc['db_fetch_assoc']($request);
+			$smcFunc['db_free_result']($request);
+			if (!$row)
+				$last_empty_scheduled_check = $now;
+		}
+
+		if (!$row)
+		{
+			$request = $smcFunc['db_query']('', '
+				SELECT id_task, task_file, task_class, task_data, claimed_time
+				FROM {db_prefix}background_tasks
+				WHERE claimed_time < {int:claim_limit}
+				LIMIT 1',
+				array('claim_limit' => $claim_limit)
+			);
+			$row = $smcFunc['db_fetch_assoc']($request);
+			$smcFunc['db_free_result']($request);
+			if (!$row)
+				return false;
+		}
+
 		$claimed_time = time();
 		$smcFunc['db_query']('', '
 			UPDATE {db_prefix}background_tasks
@@ -194,25 +215,15 @@ function fetch_task()
 				'old_claimed' => $row['claimed_time'],
 			)
 		);
-		// Could we claim it? If so, return it back.
+		// Another worker may have claimed it first. If so, look for the next task.
 		if ($smcFunc['db_affected_rows']() != 0)
 		{
-			// Update the time and go back.
 			$row['claimed_time'] = $claimed_time;
 			return $row;
 		}
-		else
-		{
-			// Uh oh, we just missed it. Try to claim another one, and let it fall through if there aren't any.
-			return fetch_task();
-		}
 	}
-	else
-	{
-		// No dice. Clean up and go home.
-		$smcFunc['db_free_result']($request);
-		return false;
-	}
+
+	return false;
 }
 
 /**
@@ -244,7 +255,7 @@ function perform_task($task_details)
 	elseif (class_exists($task_details['task_class']) && is_subclass_of($task_details['task_class'], 'SMF_BackgroundTask'))
 	{
 		$details = empty($task_details['task_data']) ? array() : $smcFunc['json_decode']($task_details['task_data'], true);
-		if ($task_details['task_class'] === 'PublishScheduledPost_Background')
+		if ($task_details['task_class'] === SCHEDULED_POST_TASK_CLASS)
 		{
 			$details['queue_id'] = (int) $task_details['id_task'];
 			$details['claimed_time'] = (int) $task_details['claimed_time'];

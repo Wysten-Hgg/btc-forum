@@ -5,6 +5,7 @@ if (!defined('SMF'))
 
 // A claimed background task becomes available for retry after this many seconds.
 define('MAX_CLAIM_THRESHOLD', 300);
+define('SCHEDULED_POST_TASK_CLASS', 'PublishScheduledPost_Background');
 
 /**
  * Convert the profile's local publishing time to a Unix timestamp.
@@ -66,7 +67,7 @@ function queueScheduledPost($publish_at, array $message, array $topic, array $au
 	// fetch_task uses a strict comparison against now minus the retry interval.
 	return $smcFunc['db_insert']('insert', '{db_prefix}background_tasks',
 		array('task_file' => 'string', 'task_class' => 'string', 'task_data' => 'string', 'claimed_time' => 'int'),
-		array('$sourcedir/tasks/PublishScheduledPost.php', 'PublishScheduledPost_Background', $data, $publish_at - MAX_CLAIM_THRESHOLD - 1),
+		array('$sourcedir/tasks/PublishScheduledPost.php', SCHEDULED_POST_TASK_CLASS, $data, $publish_at - MAX_CLAIM_THRESHOLD - 1),
 		array('id_task'),
 		1
 	);
