@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LegacyPointsDisplay.php';
 function flmExChangeCenter(){
     global $scripturl, $context,$smcFunc,$user_info,$modSettings;
     $context['post_url'] = $scripturl . '?action=profile;area=flmchange;save';
@@ -26,7 +27,7 @@ function flmExChangeCenter(){
     $pool = $smcFunc['db_fetch_assoc']($request);
     $context['min'] = $pool['min'] ?? 0;
     $context['max'] = $pool['max']  ?? 0;
-    $context['flm']=$flmAmount;
+    $context['flm']=rcityLegacyPointsBalance('flm', $flmAmount);
     $context['address']=$user_info['address'];
     $request = $smcFunc['db_query']('', '
                     SELECT *

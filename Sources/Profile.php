@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LegacyPointsDisplay.php';
 
 /**
  * This file has the primary job of showing and editing people's profiles.
@@ -899,8 +900,8 @@ function ModifyProfile($post_errors = array())
 	$poolAmount = $smcFunc['db_fetch_assoc']($request);
 	$context['merit'] = $poolAmount['merit'] ?? 0;
 	$context['emerit'] = $poolAmount['emerit'] ?? 0;
-	$context['flm'] = $poolAmount['flm'] ?? 0;
-	$context['eflm'] = $poolAmount['eflm'] ?? 0;
+	$context['flm'] = rcityLegacyPointsBalance('flm', $poolAmount['flm'] ?? 0);
+	$context['eflm'] = rcityLegacyPointsBalance('eflm', $poolAmount['eflm'] ?? 0);
 //	$ret  = curlGet("https://api.zealy.io/communities/{$zealySubdomain}/users?",['ethAddress'=>$user_info['address']],["x-api-key:{$zealyUserApiKey}"]);
 //	$xpAmount = 0;
 //	$ret = json_decode($ret,1);

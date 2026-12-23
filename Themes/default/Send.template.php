@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 2) . '/Sources/LegacyPointsDisplay.php';
 function template_main()
 {
     global $context, $txt;
@@ -101,7 +102,7 @@ function template_FLM()
 			<h3 class="catbg">RCP Post</h3>
 		</div>
 		<div class="windowbg">
-		You have received a total of <strong>', $context['flm_amount'] ?? 0, '</strong> rcp. This is what determines your forum rank. You typically cannot losethis Rcp. You have <strong>', $context['sflm_amount'] ?? 0, ' </strong>sendable rcp (sRCP) which you can send to other people. There is no point inhoarding sRCP: keeping it yourself does not benefit you, and we reserve the right to decay unused sRCP inthe future.
+		You have received a total of <strong>', rcityLegacyPointsBalance('flm', $context['flm_amount'] ?? 0), '</strong> rcp. This is what determines your forum rank. You typically cannot losethis Rcp. You have <strong>', $context['sflm_amount'] ?? 0, ' </strong>sendable rcp (sRCP) which you can send to other people. There is no point inhoarding sRCP: keeping it yourself does not benefit you, and we reserve the right to decay unused sRCP inthe future.
         <hr/>
         <h4>RCP Post</h4>
         <form  action="' . $context['post_url'] . '" method="post">

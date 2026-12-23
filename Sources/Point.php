@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LegacyPointsDisplay.php';
 function flm(){
     $sa = isset($_GET['sa']) ? $_GET['sa'] : '';
     $meritFunction = [
@@ -22,7 +23,7 @@ function flmtransfer(){
     );
     $userProperty = $smcFunc['db_fetch_assoc']($request);
     $flmAmount = $userProperty['flm'];
-    $context['flm']=$flmAmount;
+    $context['flm']=rcityLegacyPointsBalance('flm', $flmAmount);
     if (isset($_SESSION['not-found']))
     {
         if ($_SESSION['not-found'] === true)

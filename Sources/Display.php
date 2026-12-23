@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LegacyPointsDisplay.php';
 
 /**
  * This is perhaps the most important and probably most accessed file in all
@@ -1606,7 +1607,7 @@ function prepareDisplayContext($reset = false)
 		'css_class' => $message['approved'] ? 'windowbg' : 'approvebg',
         'sender_record' => $record,
         'merit' => $merit,
-        'flm' => $flm,
+        'flm' => rcityLegacyPointsBalance('flm', $flm),
         'sflmRecord' => $sflmRecord,
         'luckRecord' => $luckRecord,
 	);

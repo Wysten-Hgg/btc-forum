@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 2) . '/Sources/LegacyPointsDisplay.php';
 /**
  * Simple Machines Forum (SMF)
  *
@@ -308,10 +309,10 @@ function template_summary()
 				<dd>', $context['emerit'], '</dd>';
 	echo '
 				<dt>RCP:</dt>
-				<dd>', $context['flm'], '</dd>';
+				<dd>', rcityLegacyPointsBalance('flm', $context['flm']), '</dd>';
 	echo '
 				<dt>eRCP:</dt>
-				<dd>', $context['eflm'], '</dd>';
+				<dd>', rcityLegacyPointsBalance('eflm', $context['eflm']), '</dd>';
 	/*echo '
 				<dt>ZealyXP:</dt>
 				<dd>', $context['xp_amount'], '</dd>';*/
@@ -784,7 +785,7 @@ function template_flmExChangeCenter()
 			echo  $val['token'] . '<input name="select" value="', $val['id'], '" type="radio"  ',$val['pause'] == 0  ? '' : ' disabled', ' > ratio 1:', $val['radio'], '<br/>';
 		}
 			echo '
-				<p>Your FCP amount:', $context['flm'], '</p>
+				<p>Your FCP amount:', rcityLegacyPointsBalance('flm', $context['flm']), '</p>
 				<p> please enter the amount you want to swap: <input type="number" name="amount" width="80px"> (Limit not lower than ', $context['min'], ' , Max limit not more than ', $context['max'], ')</p>
 				</dl>
 					<input type="hidden" name="', $context['session_var'], '" value="', $context['session_id'], '">
@@ -1159,7 +1160,7 @@ function template_flm()
 		echo '<div class="roundframe"> 
 		<form method="post" action="', $context['post_url'], '" >
 				<dl class="settings">
-				<h3>Your FLM amount:', $context['flm'], '</h3>
+				<h3>Your FLM amount:', rcityLegacyPointsBalance('flm', $context['flm']), '</h3>
 				<h3> Username: <input type="text" name="username" width="80px"></h3>
 				<h3> Amount: <input type="number" name="amount" width="80px"></h3>
 				</dl>

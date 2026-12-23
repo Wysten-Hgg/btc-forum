@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LegacyPointsDisplay.php';
 function SendMerit(){
     global $user_info,$context,$smcFunc,$scripturl;
     loadTemplate('Send');
@@ -256,7 +257,7 @@ function SendFLM(){
 
     $smcFunc['db_free_result']($request);
     $context['sflm_amount']  = $pool['sflm'];
-    $context['flm_amount']  = $pool['flm'];
+    $context['flm_amount']  = rcityLegacyPointsBalance('flm', $pool['flm']);
     if (isset($_SESSION['not-found']))
     {
         if ($_SESSION['not-found'] === true)
